@@ -52,3 +52,37 @@ button:disabled { opacity: 0.6; cursor: wait; }
 }
 
 #mensaje { margin: 0; min-height: 1.2em; font-size: 0.9rem; color: #b3261e; }
+
+h2 { margin: 1.5rem 0 0.75rem; font-size: 1.1rem; }
+h3 { margin: 1rem 0 0.25rem; font-size: 0.95rem; color: #555; }
+
+.fila { grid-template-columns: 1fr auto; gap: 0.5rem; }
+.fila button { grid-column: 1 / -1; }
+
+select {
+  padding: 0.7rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 1rem;
+  background: #fff;
+}
+
+ul { list-style: none; margin: 0; padding: 0; }
+li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #eee;
+}
+li.vacio { color: #888; font-size: 0.9rem; }
+
+.borrar {
+  padding: 0.35rem 0.7rem;
+  background: none;
+  color: #b3261e;
+  border: 1px solid #b3261e;
+  font-size: 0.85rem;
+}
+
+#cat-mensaje { margin: 0.5rem 0 0; min-height: 1.2em; font-size: 0.9rem; color: #b3261e; }

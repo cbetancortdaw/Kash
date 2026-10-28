@@ -1,8 +1,9 @@
 import './style.css'
 import { supabase } from './supabase.js'
+import { montarCategorias } from './categorias.js'
 
 const app = document.querySelector('#app')
-let modo = 'login' // 'login' o 'registro'
+let modo = 'login'
 
 function traducirError(error) {
   const msg = (error.message || '').toLowerCase()
@@ -74,14 +75,21 @@ function mostrarApp(user) {
       <h1>Kash</h1>
       <p>Has iniciado sesión como <strong id="usuario"></strong></p>
       <button type="button" id="salir">Cerrar sesión</button>
+      <section id="categorias"></section>
     </main>`
 
   document.querySelector('#usuario').textContent = user.email
   document.querySelector('#salir').addEventListener('click', () => supabase.auth.signOut())
+  montarCategorias(document.querySelector('#categorias'))
 }
 
-// Se ejecuta al cargar la página y cada vez que cambia la sesión
+let usuarioId
+
 supabase.auth.onAuthStateChange((_evento, session) => {
+  const nuevoId = session ? session.user.id : null
+  if (nuevoId === usuarioId) return
+  usuarioId = nuevoId
+
   if (session) mostrarApp(session.user)
   else mostrarAuth()
 })
