@@ -1,61 +1,87 @@
 import './style.css'
-import heroImg from './assets/hero.png'
-import javascriptLogo from './assets/javascript.svg'
-import viteLogo from './assets/vite.svg'
-import { setupCounter } from './counter.js'
 import { supabase } from './supabase.js'
 
-document.querySelector('#app').innerHTML = `
-<section id="center">
-  <div class="hero">
-    <img src="${heroImg}" class="base" width="170" height="179">
-    <img src="${javascriptLogo}" class="framework" alt="JavaScript logo"/>
-    <img src="${viteLogo}" class="vite" alt="Vite logo" />
-  </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/main.js</code> and save to test <code>HMR</code></p>
-  </div>
-  <button id="counter" type="button" class="counter"></button>
-</section>
+const app = document.querySelector('#app')
+let modo = 'login' // 'login' o 'registro'
 
-<div class="ticks"></div>
+function traducirError(error) {
+  const msg = (error.message || '').toLowerCase()
+  if (msg.includes('invalid login credentials')) return 'Correo o contraseña incorrectos.'
+  if (msg.includes('email not confirmed')) return 'Debes confirmar tu correo antes de entrar.'
+  if (msg.includes('already registered')) return 'Ya existe una cuenta con ese correo.'
+  if (msg.includes('password should be at least')) return 'La contraseña es demasiado corta.'
+  if (msg.includes('rate limit')) return 'Demasiados intentos. Espera unos minutos.'
+  return 'Ha ocurrido un error. Inténtalo de nuevo.'
+}
 
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#documentation-icon"></use></svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank">
-          <img class="logo" src="${viteLogo}" alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank">
-          <img class="button-icon" src="${javascriptLogo}" alt="">
-          Learn more
-        </a>
-      </li>
-    </ul>
-  </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#social-icon"></use></svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li><a href="https://github.com/vitejs/vite" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#github-icon"></use></svg>GitHub</a></li>
-      <li><a href="https://chat.vite.dev/" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#discord-icon"></use></svg>Discord</a></li>
-      <li><a href="https://x.com/vite_js" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#x-icon"></use></svg>X.com</a></li>
-      <li><a href="https://bsky.app/profile/vite.dev" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#bluesky-icon"></use></svg>Bluesky</a></li>
-    </ul>
-  </div>
-</section>
+function mostrarAuth() {
+  const esLogin = modo === 'login'
 
-<div class="ticks"></div>
-<section id="spacer"></section>
-`
+  app.innerHTML = `
+    <main class="tarjeta">
+      <h1>Kash</h1>
+      <p class="sub">${esLogin ? 'Inicia sesión' : 'Crea tu cuenta'}</p>
+      <form id="form-auth">
+        <label>Correo electrónico
+          <input type="email" id="email" autocomplete="email" required />
+        </label>
+        <label>Contraseña
+          <input type="password" id="password" minlength="8"
+            autocomplete="${esLogin ? 'current-password' : 'new-password'}" required />
+        </label>
+        <p id="mensaje" role="alert"></p>
+        <button type="submit">${esLogin ? 'Entrar' : 'Registrarme'}</button>
+      </form>
+      <button type="button" id="cambiar" class="enlace">
+        ${esLogin ? '¿No tienes cuenta? Regístrate' : '¿Ya tienes cuenta? Inicia sesión'}
+      </button>
+    </main>`
 
-setupCounter(document.querySelector('#counter'))
+  document.querySelector('#cambiar').addEventListener('click', () => {
+    modo = esLogin ? 'registro' : 'login'
+    mostrarAuth()
+  })
+
+  document.querySelector('#form-auth').addEventListener('submit', async (e) => {
+    e.preventDefault()
+    const email = document.querySelector('#email').value.trim()
+    const password = document.querySelector('#password').value
+    const mensaje = document.querySelector('#mensaje')
+    const boton = e.submitter
+
+    boton.disabled = true
+    mensaje.textContent = ''
+
+    const { data, error } = esLogin
+      ? await supabase.auth.signInWithPassword({ email, password })
+      : await supabase.auth.signUp({ email, password })
+
+    boton.disabled = false
+
+    if (error) {
+      mensaje.textContent = traducirError(error)
+      return
+    }
+    if (!esLogin && !data.session) {
+      mensaje.textContent = 'Te hemos enviado un correo para confirmar tu cuenta.'
+    }
+  })
+}
+
+function mostrarApp(user) {
+  app.innerHTML = `
+    <main class="tarjeta">
+      <h1>Kash</h1>
+      <p>Has iniciado sesión como <strong id="usuario"></strong></p>
+      <button type="button" id="salir">Cerrar sesión</button>
+    </main>`
+
+  document.querySelector('#usuario').textContent = user.email
+  document.querySelector('#salir').addEventListener('click', () => supabase.auth.signOut())
+}
+
+// Se ejecuta al cargar la página y cada vez que cambia la sesión
+supabase.auth.onAuthStateChange((_evento, session) => {
+  if (session) mostrarApp(session.user)
+  else mostrarAuth()
+})
