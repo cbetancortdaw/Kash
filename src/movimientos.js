@@ -58,7 +58,7 @@ export function montarMovimientos(contenedor, { alGuardar } = {}) {
 
     const delTipo = categorias.filter((c) => c.type === tipoActual())
     if (delTipo.length === 0) {
-      select.append(new Option(`No tienes categorías de ${tipoActual()}. Créalas abajo.`, ''))
+      select.append(new Option('No hay categorías disponibles', ''))
       select.disabled = true
       return
     }
@@ -72,7 +72,7 @@ export function montarMovimientos(contenedor, { alGuardar } = {}) {
     const { data, error } = await supabase
       .from('categories')
       .select('id, name, type')
-      .order('name')
+      .order('sort_order')
 
     if (error) {
       avisar(traducirError(error))

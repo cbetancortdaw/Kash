@@ -1,6 +1,5 @@
 import './style.css'
 import { supabase } from './supabase.js'
-import { montarCategorias } from './categorias.js'
 import { montarMovimientos } from './movimientos.js'
 import { montarLista } from './lista.js'
 import { montarResumen } from './resumen.js'
@@ -92,14 +91,9 @@ function mostrarApp(user) {
         <div class="panel" id="movimientos"></div>
       </section>
 
-      <section id="vista-categorias" class="vista" hidden>
-        <div class="panel" id="categorias"></div>
-      </section>
-
       <nav class="tabs" aria-label="Secciones">
         <button type="button" data-vista="mes" aria-current="page">Mes</button>
         <button type="button" data-vista="anadir">Añadir</button>
-        <button type="button" data-vista="categorias">Categorías</button>
       </nav>
     </div>`
 
@@ -132,15 +126,11 @@ function mostrarApp(user) {
     alCambiarMes: lista.cambiarMes,
   })
 
-  const movimientos = montarMovimientos(document.querySelector('#movimientos'), {
+  montarMovimientos(document.querySelector('#movimientos'), {
     alGuardar: () => {
       lista.recargar()
       resumen.recargar()
     },
-  })
-
-  montarCategorias(document.querySelector('#categorias'), {
-    alCambiar: movimientos.recargarCategorias,
   })
 }
 
