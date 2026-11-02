@@ -30,6 +30,14 @@ export function montarLista(contenedor, { alCambiar } = {}) {
   async function cargar() {
     const mia = ++peticion
 
+    // "Cargando…" solo al cambiar de mes, no al refrescar tras guardar o borrar
+    if (ul.dataset.desde !== rango.desde) {
+      const espera = document.createElement('li')
+      espera.className = 'vacio'
+      espera.textContent = 'Cargando…'
+      ul.replaceChildren(espera)
+    }
+
     const { data, error } = await supabase
       .from('transactions')
       .select('id, amount_cents, date, note, categories(name, type)')
@@ -41,10 +49,12 @@ export function montarLista(contenedor, { alCambiar } = {}) {
     if (mia !== peticion) return // llegó tarde: ya se pidió otro mes
 
     if (error) {
+      ul.replaceChildren()
       mensaje.textContent = 'No se pudieron cargar los movimientos.'
       return
     }
     mensaje.textContent = ''
+    ul.dataset.desde = rango.desde
     pintar(data)
   }
 
@@ -54,7 +64,7 @@ export function montarLista(contenedor, { alCambiar } = {}) {
     if (movimientos.length === 0) {
       const vacio = document.createElement('li')
       vacio.className = 'vacio'
-      vacio.textContent = 'No hay movimientos en este mes.'
+      vacio.textContent = 'No hay movimientos en este mes. Crea uno en la pestaña Añadir.'
       ul.append(vacio)
       return
     }

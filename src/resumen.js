@@ -35,6 +35,17 @@ export function montarResumen(contenedor, { alCambiarMes } = {}) {
     etiqueta.textContent = etiquetaMes(mes)
     const { desde, hasta } = rangoMes(mes)
 
+    // "Cargando…" solo al cambiar de mes
+    if (bloqueCategorias.dataset.desde !== desde) {
+      mensaje.className = 'aviso neutro'
+      mensaje.textContent = 'Cargando…'
+      totIngresos.textContent = '…'
+      totGastos.textContent = '…'
+      totBalance.textContent = '…'
+      totBalance.className = 'importe'
+      bloqueCategorias.replaceChildren()
+    }
+
     const { data, error } = await supabase
       .from('transactions')
       .select('amount_cents, categories(name, type)')
@@ -43,11 +54,14 @@ export function montarResumen(contenedor, { alCambiarMes } = {}) {
 
     if (mia !== peticion) return // llegó tarde: ya se pidió otro mes
 
+    mensaje.className = 'aviso'
+
     if (error) {
       mensaje.textContent = 'No se pudo cargar el resumen.'
       return
     }
     mensaje.textContent = ''
+    bloqueCategorias.dataset.desde = desde
     pintar(data)
   }
 
