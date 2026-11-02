@@ -1,6 +1,9 @@
 import './style.css'
 import { supabase } from './supabase.js'
 import { montarCategorias } from './categorias.js'
+import { montarMovimientos } from './movimientos.js'
+import { montarLista } from './lista.js'
+import { montarResumen } from './resumen.js'
 
 const app = document.querySelector('#app')
 let modo = 'login'
@@ -75,12 +78,35 @@ function mostrarApp(user) {
       <h1>Kash</h1>
       <p>Has iniciado sesión como <strong id="usuario"></strong></p>
       <button type="button" id="salir">Cerrar sesión</button>
+      <section id="resumen"></section>
+      <section id="movimientos"></section>
+      <section id="lista"></section>
       <section id="categorias"></section>
     </main>`
 
   document.querySelector('#usuario').textContent = user.email
   document.querySelector('#salir').addEventListener('click', () => supabase.auth.signOut())
-  montarCategorias(document.querySelector('#categorias'))
+
+  let resumen
+
+  const lista = montarLista(document.querySelector('#lista'), {
+    alCambiar: () => resumen.recargar(),
+  })
+
+  resumen = montarResumen(document.querySelector('#resumen'), {
+    alCambiarMes: lista.cambiarMes,
+  })
+
+  const movimientos = montarMovimientos(document.querySelector('#movimientos'), {
+    alGuardar: () => {
+      lista.recargar()
+      resumen.recargar()
+    },
+  })
+
+  montarCategorias(document.querySelector('#categorias'), {
+    alCambiar: movimientos.recargarCategorias,
+  })
 }
 
 let usuarioId

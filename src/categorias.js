@@ -8,7 +8,7 @@ function traducirError(error) {
   return 'Ha ocurrido un error. Inténtalo de nuevo.'
 }
 
-export function montarCategorias(contenedor) {
+export function montarCategorias(contenedor, { alCambiar } = {}) {
   contenedor.innerHTML = `
     <h2>Categorías</h2>
     <form id="form-categoria" class="fila">
@@ -89,6 +89,7 @@ export function montarCategorias(contenedor) {
       return
     }
     await cargar()
+    alCambiar?.()
   }
 
   form.addEventListener('submit', async (e) => {
@@ -111,6 +112,7 @@ export function montarCategorias(contenedor) {
     }
     nombreInput.value = ''
     await cargar()
+    alCambiar?.()
   })
 
   cargar()
