@@ -1,5 +1,8 @@
+import '@fontsource-variable/inter/wght.css'
+import '@fontsource/instrument-serif/400.css'
 import './style.css'
 import { supabase } from './supabase.js'
+import { mostrarPortada } from './portada.js'
 import { montarMovimientos } from './movimientos.js'
 import { montarLista } from './lista.js'
 import { montarResumen } from './resumen.js'
@@ -17,13 +20,28 @@ function traducirError(error) {
   return 'Ha ocurrido un error. Inténtalo de nuevo.'
 }
 
+function irAPortada() {
+  window.scrollTo(0, 0)
+  mostrarPortada(app, {
+    alEntrar: () => {
+      modo = 'login'
+      mostrarAuth()
+    },
+    alRegistrar: () => {
+      modo = 'registro'
+      mostrarAuth()
+    },
+  })
+}
+
 function mostrarAuth() {
+  window.scrollTo(0, 0)
   const esLogin = modo === 'login'
 
   app.innerHTML = `
     <div class="auth">
       <main class="tarjeta">
-        <h1>Kash</h1>
+        <h1><img src="/logo.png" alt="Kash" width="1101" height="375" /></h1>
         <p class="sub">${esLogin ? 'Inicia sesión' : 'Crea tu cuenta'}</p>
         <form id="form-auth">
           <label>Correo electrónico
@@ -39,8 +57,11 @@ function mostrarAuth() {
         <button type="button" id="cambiar" class="enlace">
           ${esLogin ? '¿No tienes cuenta? Regístrate' : '¿Ya tienes cuenta? Inicia sesión'}
         </button>
+        <button type="button" id="volver" class="enlace">Volver al inicio</button>
       </main>
     </div>`
+
+  document.querySelector('#volver').addEventListener('click', irAPortada)
 
   document.querySelector('#cambiar').addEventListener('click', () => {
     modo = esLogin ? 'registro' : 'login'
@@ -74,30 +95,37 @@ function mostrarAuth() {
 }
 
 function mostrarApp(user) {
+  window.scrollTo(0, 0)
+
   app.innerHTML = `
     <div class="shell">
-      <header class="cabecera">
-        <h1>Kash</h1>
-        <button type="button" id="salir" class="secundario">Cerrar sesión</button>
-      </header>
-      <p class="usuario" id="usuario"></p>
+      <aside class="lateral">
+        <h1 class="marca"><img src="/logo.png" alt="Kash" width="1101" height="375" /></h1>
 
-      <section id="vista-mes" class="vista">
-        <div class="panel" id="resumen"></div>
-        <div class="panel" id="lista"></div>
-      </section>
+        <nav class="tabs" aria-label="Secciones">
+          <button type="button" data-vista="mes" aria-current="page">Mes</button>
+          <button type="button" data-vista="anadir">Añadir</button>
+        </nav>
 
-      <section id="vista-anadir" class="vista" hidden>
-        <div class="panel" id="movimientos"></div>
-      </section>
+        <div class="cuenta">
+          <p class="usuario" id="usuario"></p>
+          <button type="button" id="salir" class="secundario">Cerrar sesión</button>
+        </div>
+      </aside>
 
-      <nav class="tabs" aria-label="Secciones">
-        <button type="button" data-vista="mes" aria-current="page">Mes</button>
-        <button type="button" data-vista="anadir">Añadir</button>
-      </nav>
+      <main class="contenido">
+        <section id="vista-mes" class="vista vista-mes">
+          <div class="panel" id="resumen"></div>
+          <div class="panel" id="lista"></div>
+        </section>
+
+        <section id="vista-anadir" class="vista" hidden>
+          <div class="panel panel-form" id="movimientos"></div>
+        </section>
+      </main>
     </div>`
 
-  document.querySelector('#usuario').textContent = `Sesión iniciada como ${user.email}`
+  document.querySelector('#usuario').textContent = user.email
   document.querySelector('#salir').addEventListener('click', () => supabase.auth.signOut())
 
   // Pestañas
@@ -143,5 +171,5 @@ supabase.auth.onAuthStateChange((_evento, session) => {
   usuarioId = nuevoId
 
   if (session) mostrarApp(session.user)
-  else mostrarAuth()
+  else irAPortada()
 })
