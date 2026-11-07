@@ -68,7 +68,7 @@ export function mostrarPortada(contenedor, { alEntrar, alRegistrar }) {
             <div class="puntos">
               <div class="punto">
                 <h3>Solo tú los ves</h3>
-                <p>Cada cuenta accede únicamente a sus propios movimientos.</p>
+                <p>Cada cuenta accede únicamente a sus propios movimientos, y puedes borrarla cuando quieras.</p>
               </div>
               <div class="punto">
                 <h3>Sin conectar tu banco</h3>

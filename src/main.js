@@ -6,6 +6,7 @@ import { mostrarPortada } from './portada.js'
 import { montarMovimientos } from './movimientos.js'
 import { montarLista } from './lista.js'
 import { montarResumen } from './resumen.js'
+import { montarPerfil } from './perfil.js'
 
 const app = document.querySelector('#app')
 let modo = 'login' // 'login' o 'registro'
@@ -44,6 +45,13 @@ function mostrarAuth() {
         <h1><img src="/logo.png" alt="Kash" width="1101" height="375" /></h1>
         <p class="sub">${esLogin ? 'Inicia sesión' : 'Crea tu cuenta'}</p>
         <form id="form-auth">
+          ${esLogin ? '' : `
+          <label>Nombre
+            <input type="text" id="nombre" maxlength="50" autocomplete="given-name" required />
+          </label>
+          <label>Apellidos
+            <input type="text" id="apellidos" maxlength="80" autocomplete="family-name" required />
+          </label>`}
           <label>Correo electrónico
             <input type="email" id="email" autocomplete="email" required />
           </label>
@@ -51,8 +59,18 @@ function mostrarAuth() {
             <input type="password" id="password" minlength="8"
               autocomplete="${esLogin ? 'current-password' : 'new-password'}" required />
           </label>
+          ${esLogin ? '' : '<p class="ayuda">Mínimo 8 caracteres.</p>'}
+          <label class="check">
+            <input type="checkbox" id="ver-pass" />
+            <span>Mostrar contraseña</span>
+          </label>
+          ${esLogin ? '' : `
+          <label class="check">
+            <input type="checkbox" id="terminos" required />
+            <span>Tengo 14 años o más y acepto el aviso de privacidad y las condiciones de uso.</span>
+          </label>`}
           <p id="mensaje" role="alert"></p>
-          <button type="submit">${esLogin ? 'Entrar' : 'Registrarme'}</button>
+          <button type="submit">${esLogin ? 'Entrar' : 'Crear cuenta'}</button>
         </form>
         <button type="button" id="cambiar" class="enlace">
           ${esLogin ? '¿No tienes cuenta? Regístrate' : '¿Ya tienes cuenta? Inicia sesión'}
@@ -68,6 +86,10 @@ function mostrarAuth() {
     mostrarAuth()
   })
 
+  document.querySelector('#ver-pass').addEventListener('change', (e) => {
+    document.querySelector('#password').type = e.target.checked ? 'text' : 'password'
+  })
+
   document.querySelector('#form-auth').addEventListener('submit', async (e) => {
     e.preventDefault()
     const email = document.querySelector('#email').value.trim()
@@ -75,12 +97,30 @@ function mostrarAuth() {
     const mensaje = document.querySelector('#mensaje')
     const boton = e.submitter
 
-    boton.disabled = true
     mensaje.textContent = ''
+
+    let nombre = ''
+    let apellidos = ''
+    if (!esLogin) {
+      nombre = document.querySelector('#nombre').value.trim()
+      apellidos = document.querySelector('#apellidos').value.trim()
+      if (!nombre || !apellidos) {
+        mensaje.textContent = 'Escribe tu nombre y tus apellidos.'
+        return
+      }
+    }
+
+    boton.disabled = true
 
     const { data, error } = esLogin
       ? await supabase.auth.signInWithPassword({ email, password })
-      : await supabase.auth.signUp({ email, password })
+      : await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { display_name: nombre, last_name: apellidos, accepted_terms: true },
+          },
+        })
 
     boton.disabled = false
 
@@ -88,10 +128,38 @@ function mostrarAuth() {
       mensaje.textContent = traducirError(error)
       return
     }
+    if (!esLogin && data.user?.identities?.length === 0) {
+      mensaje.textContent = 'Este correo ya está registrado. Inicia sesión.'
+      return
+    }
     if (!esLogin && !data.session) {
       mensaje.textContent = 'Te hemos enviado un correo para confirmar tu cuenta.'
     }
   })
+}
+
+// Nombre y correo en la barra lateral
+function pintarUsuario(nombre, correo) {
+  const caja = document.querySelector('#usuario')
+  if (!caja) return // la pantalla cambió mientras se cargaba
+
+  const n = document.createElement('strong')
+  n.textContent = nombre
+
+  const c = document.createElement('span')
+  c.textContent = correo
+
+  caja.replaceChildren(n, c)
+}
+
+async function cargarNombre(user) {
+  const { data } = await supabase
+    .from('profiles')
+    .select('display_name, last_name')
+    .maybeSingle()
+
+  const completo = data ? [data.display_name, data.last_name].filter(Boolean).join(' ') : ''
+  pintarUsuario(completo || 'Tu cuenta', user.email)
 }
 
 function mostrarApp(user) {
@@ -105,6 +173,7 @@ function mostrarApp(user) {
         <nav class="tabs" aria-label="Secciones">
           <button type="button" data-vista="mes" aria-current="page">Mes</button>
           <button type="button" data-vista="anadir">Añadir</button>
+          <button type="button" data-vista="perfil">Perfil</button>
         </nav>
 
         <div class="cuenta">
@@ -122,10 +191,15 @@ function mostrarApp(user) {
         <section id="vista-anadir" class="vista" hidden>
           <div class="panel panel-form" id="movimientos"></div>
         </section>
+
+        <section id="vista-perfil" class="vista" hidden>
+          <div class="panel panel-form" id="perfil"></div>
+        </section>
       </main>
     </div>`
 
   document.querySelector('#usuario').textContent = user.email
+  cargarNombre(user)
   document.querySelector('#salir').addEventListener('click', () => supabase.auth.signOut())
 
   // Pestañas
@@ -159,6 +233,10 @@ function mostrarApp(user) {
       lista.recargar()
       resumen.recargar()
     },
+  })
+
+  montarPerfil(document.querySelector('#perfil'), user, {
+    alCambiarNombre: (nombreCompleto) => pintarUsuario(nombreCompleto, user.email),
   })
 }
 
