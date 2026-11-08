@@ -1,6 +1,7 @@
 import { supabase } from './supabase.js'
 import { formatearEuros } from './formato.js'
 import { mesActual, sumarMeses, rangoMes, etiquetaMes } from './mes.js'
+import { asegurarMes } from './recurrentes.js'
 
 const TIPOS = { gasto: 'Gastos por categoría', ingreso: 'Ingresos por categoría' }
 
@@ -17,6 +18,11 @@ export function montarResumen(contenedor, { alCambiarMes } = {}) {
       <div><dt>Ingresos</dt><dd id="tot-ingresos" class="importe ingreso"></dd></div>
       <div><dt>Gastos</dt><dd id="tot-gastos" class="importe gasto"></dd></div>
       <div><dt>Balance</dt><dd id="tot-balance" class="importe"></dd></div>
+    </dl>
+    <div id="res-pendiente" class="pendiente-resumen" hidden>
+      <p class="pendiente-titulo">Pendiente este mes</p>
+      <div class="pendiente-linea"><span>Gastos previstos</span><span id="pend-gastos" class="importe gasto"></span></div>
+      <div class="pendiente-linea"><span>Ingresos previstos</span><span id="pend-ingresos" class="importe ingreso"></span></div>
     </div>
     <div id="res-categorias"></div>`
 
@@ -25,6 +31,9 @@ export function montarResumen(contenedor, { alCambiarMes } = {}) {
   const totIngresos = contenedor.querySelector('#tot-ingresos')
   const totGastos = contenedor.querySelector('#tot-gastos')
   const totBalance = contenedor.querySelector('#tot-balance')
+  const bloquePendiente = contenedor.querySelector('#res-pendiente')
+  const pendGastos = contenedor.querySelector('#pend-gastos')
+  const pendIngresos = contenedor.querySelector('#pend-ingresos')
   const bloqueCategorias = contenedor.querySelector('#res-categorias')
 
   let mes = mesActual()
@@ -43,12 +52,15 @@ export function montarResumen(contenedor, { alCambiarMes } = {}) {
       totGastos.textContent = '…'
       totBalance.textContent = '…'
       totBalance.className = 'importe'
+      bloquePendiente.hidden = true
       bloqueCategorias.replaceChildren()
     }
 
+    await asegurarMes(desde)
+
     const { data, error } = await supabase
       .from('transactions')
-      .select('amount_cents, categories(name, type)')
+      .select('amount_cents, status, categories(name, type)')
       .gte('date', desde)
       .lt('date', hasta)
 
@@ -67,11 +79,19 @@ export function montarResumen(contenedor, { alCambiarMes } = {}) {
 
   function pintar(movimientos) {
     const totales = { gasto: 0, ingreso: 0 }
+    const pendiente = { gasto: 0, ingreso: 0 }
     const porCategoria = { gasto: new Map(), ingreso: new Map() }
 
     for (const m of movimientos) {
       const tipo = m.categories?.type
       if (!tipo) continue
+
+      // Los pendientes no cuentan en el balance ni en las barras
+      if (m.status === 'pendiente') {
+        pendiente[tipo] += m.amount_cents
+        continue
+      }
+
       const nombre = m.categories.name
       totales[tipo] += m.amount_cents
       porCategoria[tipo].set(nombre, (porCategoria[tipo].get(nombre) ?? 0) + m.amount_cents)
@@ -82,6 +102,10 @@ export function montarResumen(contenedor, { alCambiarMes } = {}) {
     totGastos.textContent = formatearEuros(totales.gasto)
     totBalance.textContent = formatearEuros(balance)
     totBalance.className = `importe ${balance < 0 ? 'gasto' : 'ingreso'}`
+
+    bloquePendiente.hidden = pendiente.gasto === 0 && pendiente.ingreso === 0
+    pendGastos.textContent = formatearEuros(pendiente.gasto)
+    pendIngresos.textContent = formatearEuros(pendiente.ingreso)
 
     bloqueCategorias.replaceChildren()
     for (const [tipo, titulo] of Object.entries(TIPOS)) {

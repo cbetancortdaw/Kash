@@ -18,6 +18,13 @@ export function eurosACentimos(texto) {
   return centimos > 0 && centimos <= 9999999999 ? centimos : null
 }
 
+// Céntimos a texto editable: 123456 → "1234,56"
+export function centimosATexto(centimos) {
+  const euros = Math.floor(centimos / 100)
+  const resto = String(centimos % 100).padStart(2, '0')
+  return `${euros},${resto}`
+}
+
 // Convierte céntimos a texto en español: 123456 → "1.234,56 €"
 const formatoEuros = new Intl.NumberFormat('es-ES', {
   style: 'currency',

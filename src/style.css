@@ -569,3 +569,129 @@ input:disabled { background: var(--hundido); color: var(--tinta-suave); cursor: 
 
 .peligro { background: var(--gasto); }
 .peligro:hover { background: #7f2f25; }
+
+/* ---------- Edición de movimientos ---------- */
+.mov-acciones { display: flex; gap: 0.4rem; }
+
+.editar {
+  padding: 0.4rem 0.75rem;
+  min-height: 34px;
+  background: transparent;
+  color: var(--tinta);
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  font-size: 0.8rem;
+}
+.editar:hover { background: var(--hundido); }
+
+li.editando {
+  display: block;
+  margin: 0.5rem 0;
+  padding: 1rem;
+  background: var(--hundido);
+  border-bottom: 0;
+  border-radius: 12px;
+}
+.form-edicion { display: grid; gap: 0.9rem; }
+.acciones-edicion { display: flex; gap: 0.5rem; }
+.acciones-edicion button { flex: 1; }
+
+/* ---------- Ajustes de adaptación ---------- */
+.pct { white-space: nowrap; }
+.vista-mes > * { min-width: 0; }
+
+/* App: resumen y lista en dos columnas solo si hay sitio de sobra */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .vista-mes { grid-template-columns: 1fr; }
+}
+
+/* Portada: los tres puntos en columnas solo en pantallas muy anchas */
+@media (min-width: 900px) and (max-width: 1279px) {
+  .puntos { grid-template-columns: 1fr; }
+  .portada-cuerpo { padding: 2rem 2.5rem 3rem; }
+}
+
+/* Pantallas grandes: aprovechar más ancho */
+@media (min-width: 1200px) {
+  .contenido { max-width: 1440px; }
+}
+
+/* ---------- Pendientes y completados ---------- */
+.grupo-campo { display: grid; gap: 0.35rem; }
+.etiqueta-campo { font-size: 0.8rem; font-weight: 500; color: var(--tinta-suave); }
+.grupo-campo .ayuda { margin: 0; }
+
+.chip {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+.chip.pendiente { background: var(--hundido); color: var(--tinta); }
+.chip.hecho { background: transparent; color: var(--tinta-suave); }
+
+/* Cobro previsto ya completado: se atenúa el texto, no los botones */
+li.mov-hecho .mov-info,
+li.mov-hecho .importe { opacity: 0.5; }
+
+.mov-acciones { flex-wrap: wrap; justify-content: flex-end; }
+
+.completar {
+  padding: 0.4rem 0.75rem;
+  min-height: 34px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+}
+
+.pendiente-resumen {
+  margin: 0.75rem 0 1rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px dashed var(--linea);
+  border-radius: 12px;
+}
+.pendiente-titulo {
+  margin: 0 0 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--tinta-suave);
+}
+.pendiente-linea {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.15rem 0;
+  font-size: 0.9rem;
+}
+
+/* ---------- Cobros repetidos ---------- */
+.chip.mensual { background: transparent; color: var(--tinta-suave); }
+
+.grupo-campo.repeticion {
+  padding: 0.9rem;
+  background: var(--hundido);
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+}
+
+/* ---------- Filas de movimientos: datos e importe arriba, botones debajo ---------- */
+.movimientos li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "info importe"
+    "acciones acciones";
+  gap: 0.5rem 0.75rem;
+  align-items: start;
+}
+.movimientos li.editando { display: block; }
+.movimientos li.vacio { display: flex; }
+
+.mov-der { display: contents; }
+.mov-info { grid-area: info; }
+.movimientos .importe { grid-area: importe; justify-self: end; }
+.mov-acciones { grid-area: acciones; justify-content: flex-start; }
