@@ -1,0 +1,245 @@
+/* ============================================================
+   Portada de Kash
+   ============================================================ */
+
+.ini { background: var(--fondo); min-height: 100dvh; }
+
+/* ---------- Botones ---------- */
+.ini-btn {
+  min-height: 44px;
+  padding: 0.65rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.ini-btn-claro { background: var(--fondo); color: var(--tinta); }
+.ini-btn-claro:hover { background: #ffffff; }
+.ini-btn-linea {
+  background: transparent;
+  color: var(--fondo);
+  border-color: rgba(243, 238, 228, 0.45);
+}
+.ini-btn-linea:hover { background: rgba(243, 238, 228, 0.12); border-color: var(--fondo); }
+.ini-btn-grande { min-height: 52px; padding: 0.9rem 1.6rem; font-size: 1rem; }
+.ini-btn:focus-visible,
+.ini-enlace:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+
+/* ---------- Cabecera fija ---------- */
+.ini-cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--tinta);
+  color: var(--fondo);
+}
+.ini-cabecera-in {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: calc(0.75rem + env(safe-area-inset-top)) clamp(1rem, 4vw, 2.5rem) 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.ini-logo { display: block; height: 26px; width: auto; }
+.ini-cabecera-botones { display: flex; gap: 0.5rem; }
+.ini-cabecera-botones .ini-btn { min-height: 40px; padding: 0.5rem 0.8rem; font-size: 0.85rem; }
+
+@media (min-width: 640px) {
+  .ini-logo { height: 34px; }
+  .ini-cabecera-botones .ini-btn { min-height: 44px; padding: 0.6rem 1.1rem; font-size: 0.95rem; }
+}
+
+/* ---------- Hero ---------- */
+.ini-hero { background: var(--tinta); color: var(--fondo); }
+.ini-hero-in {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(2rem, 6vw, 5rem) clamp(1rem, 4vw, 2.5rem) clamp(2.5rem, 7vw, 5.5rem);
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+}
+@media (min-width: 960px) {
+  .ini-hero-in { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 4rem; }
+}
+
+.ini h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 6.5vw, 5rem);
+  line-height: 1.04;
+  letter-spacing: 0;
+  word-spacing: 0.06em;
+}
+.ini-lead {
+  margin: 1.5rem 0 0;
+  max-width: 46ch;
+  font-size: clamp(1.05rem, 2vw, 1.2rem);
+  line-height: 1.55;
+  color: #cfc8b8;
+}
+.ini-hero-botones { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+
+/* ---------- Tarjeta de ejemplo ---------- */
+.ini-ejemplo {
+  width: 100%;
+  max-width: 460px;
+  justify-self: center;
+  padding: 1.25rem;
+  background: var(--fondo);
+  color: var(--tinta);
+  border-radius: 20px;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+}
+@media (min-width: 960px) {
+  .ini-ejemplo { justify-self: end; }
+}
+
+.ini-ej-cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem; }
+.ini-ej-mes { font-family: var(--serif); font-size: 1.6rem; line-height: 1; }
+.ini-ej-marca {
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--tinta-suave);
+}
+
+.ini-ej-aviso {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+  padding: 0.65rem 0.8rem;
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  font-size: 0.9rem;
+}
+.ini-ej-aviso svg { flex-shrink: 0; }
+.ini-ej-aviso-txt { flex: 1; min-width: 0; }
+
+.ini-ej-balance {
+  display: grid;
+  gap: 0.2rem;
+  padding: 1rem 1.1rem;
+  background: var(--tinta);
+  color: var(--fondo);
+  border-radius: 14px;
+}
+.ini-ej-etq {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+.ini-ej-balance .ini-ej-etq { color: #b9b2a2; }
+.ini-ej-cifra { font-family: var(--serif); font-size: 2.8rem; line-height: 1.05; }
+
+.ini-ej-fila2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.6rem; }
+.ini-ej-mini {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.ini-ej-cats { display: grid; gap: 0.8rem; margin-top: 1rem; }
+.ini-ej-cat-cab { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.9rem; font-weight: 500; }
+.ini-ej-cat-cab small { margin-left: 0.35rem; color: var(--tinta-suave); font-size: 0.78rem; white-space: nowrap; }
+.ini-ej-barra { height: 4px; margin-top: 0.4rem; background: var(--hundido); border-radius: 2px; overflow: hidden; }
+.ini-ej-barra div { height: 100%; background: var(--gasto); border-radius: 2px; }
+
+.ini-gasto { color: var(--gasto); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ini-ingreso { color: var(--ingreso); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- Secciones sobre beige ---------- */
+.ini-seccion {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(3rem, 8vw, 6rem) clamp(1rem, 4vw, 2.5rem) 0;
+}
+.ini h2 {
+  margin: 0 0 1.75rem;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2rem, 4.5vw, 3.1rem);
+  line-height: 1.08;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--tinta);
+}
+.ini h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--tinta);
+}
+.ini-punto p, .ini-pasos p { margin: 0; line-height: 1.55; color: var(--tinta-suave); }
+
+.ini-puntos { display: grid; gap: 1.75rem 3rem; }
+.ini-punto { padding-top: 1.25rem; border-top: 1px solid var(--linea); }
+@media (min-width: 700px) {
+  .ini-puntos { grid-template-columns: repeat(2, 1fr); }
+}
+
+.ini-pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.75rem 3rem; }
+.ini-pasos li {
+  display: block;
+  padding: 1.25rem 0 0;
+  border-top: 1px solid var(--linea);
+  border-bottom: 0;
+}
+.ini-paso-n { display: block; margin-bottom: 0.5rem; font-family: var(--serif); font-size: 3rem; line-height: 1; }
+@media (min-width: 800px) {
+  .ini-pasos { grid-template-columns: repeat(3, 1fr); }
+}
+
+.ini-datos {
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  border-radius: 20px;
+}
+
+/* ---------- Pie ---------- */
+.ini-pie {
+  margin-top: clamp(3rem, 8vw, 6rem);
+  background: var(--tinta);
+  color: #b9b2a2;
+}
+.ini-pie-in {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 1.75rem clamp(1rem, 4vw, 2.5rem) calc(1.75rem + env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.85rem;
+}
+.ini-pie .ini-logo { height: 24px; }
+.ini-enlace {
+  padding: 0.25rem 0;
+  background: none;
+  border: 0;
+  color: var(--fondo);
+  font: inherit;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
